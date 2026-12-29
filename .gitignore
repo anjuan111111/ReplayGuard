@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Raw captures / logs / runtime data
+captures/
+raw-captures/
+logs/
+*.log
+*.sqlite3
+*.db
+backend/data/
+deploy/litemall/jar/
+deploy/litemall/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

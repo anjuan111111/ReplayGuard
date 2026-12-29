@@ -1,0 +1,73 @@
+name: replayguard
+
+# ReplayGuard 独立环境（Docker Compose 方案）
+# 说明：当前 Windows 开发主机未安装 Docker（无管理员权限 / 无 WSL），M1 实际运行使用
+# VirtualBox 独立 VM 备份方案（replayguard-test，见 deploy/README.md）。
+# 本文件用于具备 Docker + Compose 的干净环境复现。
+
+services:
+  platform-mysql:
+    image: mysql:8.0
+    container_name: replayguard-platform-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PLATFORM_MYSQL_ROOT_PASSWORD:-rg_root_2026}
+      MYSQL_DATABASE: ${PLATFORM_MYSQL_DATABASE:-replayguard}
+      MYSQL_USER: ${PLATFORM_MYSQL_USER:-replayguard}
+      MYSQL_PASSWORD: ${PLATFORM_MYSQL_PASSWORD:-replayguard123}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:${PLATFORM_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - platform_mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  litemall-mysql:
+    image: mysql:8.0
+    container_name: replayguard-litemall-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LITEMALL_MYSQL_ROOT_PASSWORD:-rg_litemall_root_2026}
+      MYSQL_DATABASE: ${LITEMALL_MYSQL_DATABASE:-litemall_rg}
+      MYSQL_USER: ${LITEMALL_MYSQL_USER:-rg_litemall}
+      MYSQL_PASSWORD: ${LITEMALL_MYSQL_PASSWORD:-RgLitemall@2026}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:${LITEMALL_MYSQL_PORT:-13307}:3306"
+    volumes:
+      - litemall_mysql_data:/var/lib/mysql
+      - ./litemall/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  litemall-backend:
+    build:
+      context: ./litemall
+      dockerfile: Dockerfile
+    container_name: replayguard-litemall-backend
+    restart: unless-stopped
+    depends_on:
+      litemall-mysql:
+        condition: service_healthy
+    command:
+      - "--spring.datasource.druid.url=jdbc:mysql://litemall-mysql:3306/${LITEMALL_MYSQL_DATABASE:-litemall_rg}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&verifyServerCertificate=false&useSSL=false"
+      - "--spring.datasource.druid.username=${LITEMALL_MYSQL_USER:-rg_litemall}"
+      - "--spring.datasource.druid.password=${LITEMALL_MYSQL_PASSWORD:-RgLitemall@2026}"
+    ports:
+      - "127.0.0.1:${LITEMALL_API_PORT:-18080}:8080"
+
+volumes:
+  platform_mysql_data:
+    name: replayguard_platform_mysql_data
+  litemall_mysql_data:
+    name: replayguard_litemall_mysql_data
