@@ -2,7 +2,7 @@
 
 ReplayGuard 是一个面向接口回归测试的本地 Web 平台：把被测系统（litemall）的真实操作流量录制下来，转换为可管理的 YAML 接口用例，按顺序触发回放，对响应做结构化差异对比并输出运行报告，形成 **录制 → 用例 → 回放 → 差异 → 报告** 的完整闭环。
 
-项目计划与里程碑见 [ReplayGuard-项目计划.md](<../ReplayGuard-项目计划.md>)。
+项目计划与里程碑见 [docs/项目计划.md](docs/项目计划.md)。
 
 ## 当前进度
 
@@ -102,7 +102,7 @@ ReplayGuard/
 | --- | --- |
 | 平台后端 | <http://127.0.0.1:8000>（文档 <http://127.0.0.1:8000/docs>） |
 | 平台前端 | <http://127.0.0.1:5173> |
-| 平台 MySQL | `127.0.0.1:13306`，库 `replayguard`，账号 `replayguard` |
+| 平台 MySQL | `127.0.0.1:13306`，库 `replayguard`，账号 `replayguard`（密码见本地 `.env`，不入库） |
 | litemall API | <http://127.0.0.1:18080> |
 | litemall 后台 | <http://127.0.0.1:19527> |
 | litemall H5 | <http://127.0.0.1:16255> |
@@ -112,10 +112,11 @@ ReplayGuard/
 
 ## 配置
 
-后端配置由 `backend/app/config.py`（pydantic-settings）读取：优先环境变量，其次仓库根目录 `.env`（从 [.env.example](.env.example) 复制）。默认值与本地 M1 环境一致。
+后端配置由 `backend/app/config.py`（pydantic-settings）读取：优先环境变量，其次仓库根目录 `.env`（从 [.env.example](.env.example) 复制并按本机环境填写）。真实密码与令牌只保存在本地 `.env`，不进入仓库。
 
 ## 文档
 
+- [docs/项目计划.md](docs/项目计划.md)：项目目标、WBS、里程碑、质量与验收计划
 - [docs/架构说明.md](docs/架构说明.md)：总体架构、模块划分、数据流与接口约定
 - [docs/W1-M1-里程碑记录.md](docs/W1-M1-里程碑记录.md)：M1 完成项、验证证据、偏差与后续计划
 - [deploy/README.md](deploy/README.md)：独立环境（VM / Docker Compose）说明与启停方式

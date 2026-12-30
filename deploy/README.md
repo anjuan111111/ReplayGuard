@@ -19,10 +19,10 @@ ReplayGuard 使用**独立于 api-tests** 的被测 litemall 与平台 MySQL。�
 
 数据库与账号（均在 VM 内 MySQL 8.0.46）：
 
-| 库 | 账号 | 密码 | 用途 |
+| 库 | 账号 | 密码（本地） | 用途 |
 | --- | --- | --- | --- |
-| `litemall_rg` | `rg_litemall` | `RgLitemall@2026` | 被测 litemall（34 张表） |
-| `replayguard` | `replayguard` | `replayguard123` | ReplayGuard 平台库 |
+| `litemall_rg` | `rg_litemall` | 见本地 `deploy/.env`（不入库） | 被测 litemall（34 张表） |
+| `replayguard` | `replayguard` | 见本地 `deploy/.env`（不入库） | ReplayGuard 平台库 |
 
 ### 启停与状态
 
